@@ -1,33 +1,49 @@
 
 
-## Logistics Operations Dashboard
+## Orders Page
 
-### Layout Structure
-- **SidebarProvider** wrapping the entire app with a fixed left sidebar using shadcn's Sidebar component with `collapsible="icon"` mode
-- **Top navigation bar** (sticky, border-bottom) containing: search input (placeholder: "Search Order ID / AWB"), Bell notification icon with badge, and user avatar dropdown
-- **Main content area** that fills remaining space
+### Overview
+Replace the placeholder Orders page with a full-featured operational orders table including filters, bulk actions, a detail drawer, and proper loading/empty/error states.
 
-### Sidebar
-Seven nav items with Lucide icons: Dashboard (LayoutDashboard), Orders (Package), Shipments (Truck), Tracking (MapPin), Returns (RotateCcw), Tools (Wrench), Settings (Settings). Active state highlighted via NavLink component. Collapsed mode shows icons only.
+### Data Layer
+- Create `src/data/orders.ts` with TypeScript types (`Order`, `OrderStatus`, `PaymentType`) and 15-20 mock orders with realistic logistics data (Indian cities, phone numbers, COD/Prepaid, statuses like Pending/Confirmed/Shipped/Delivered/Cancelled/RTO).
+- Create `src/hooks/use-orders.ts` with a custom hook that simulates async loading (500ms delay), returns `{ orders, isLoading, error }`, and supports filtering by status, payment type, and search query.
 
-### Pages (Route Placeholders)
-Each route (`/`, `/orders`, `/shipments`, `/tracking`, `/returns`, `/tools`, `/settings`) gets a simple page with a heading and empty state message — no fake data or charts.
+### Filter Bar (`src/components/orders/OrderFilters.tsx`)
+- Horizontal bar at top: Status `<Select>`, Payment Type `<Select>`, Search `<Input>` (searches Order ID, customer name, city).
+- Dense spacing, small components. "Clear filters" link when any filter is active.
 
-### Design System
-- Update CSS variables for a neutral, professional palette — muted grays, tight spacing
-- Dense typography: smaller font sizes, reduced padding throughout
-- Light/dark mode via existing dark class setup
-- Add a theme toggle button in the topbar
+### Orders Table (`src/components/orders/OrdersTable.tsx`)
+- Full-width table with sticky header using shadcn `Table` components.
+- Columns: Checkbox (select), Order ID (monospace), Customer Name, Phone, City, Payment Type, Order Value (right-aligned, formatted ₹), Status (colored `Badge`), Created At (formatted date), Actions (`DropdownMenu` with View Details / Create Shipment / Cancel Order).
+- Row click triggers drawer open (except on checkbox/actions columns).
+- Checkbox in header for select-all. Selected count shown in a bulk action bar.
 
-### Routing
-- React Router routes for all 7 sidebar items
-- Active sidebar highlighting using useLocation
+### Bulk Action Bar (`src/components/orders/BulkActionBar.tsx`)
+- Appears when 1+ rows selected. Shows "{n} orders selected" + "Create Shipment" button. Fixed/sticky at bottom or inline above table.
 
-### Files to Create/Modify
-- `src/components/AppSidebar.tsx` — sidebar with nav items
-- `src/components/AppTopbar.tsx` — search, notifications, user profile, theme toggle
-- `src/components/AppLayout.tsx` — layout shell combining sidebar + topbar + content outlet
-- `src/pages/Dashboard.tsx`, `Orders.tsx`, `Shipments.tsx`, `Tracking.tsx`, `Returns.tsx`, `Tools.tsx`, `Settings.tsx` — minimal page shells
-- `src/App.tsx` — updated routes
-- `src/index.css` — tightened design tokens
+### Order Detail Drawer (`src/components/orders/OrderDetailDrawer.tsx`)
+- Right-side `Sheet` showing full order details: all fields from the table plus any additional info. Header with Order ID, close button.
+
+### States
+- **Loading**: Table skeleton rows (8 rows of `Skeleton` cells matching column widths).
+- **Empty**: Centered illustration-free message "No orders found" with suggestion to adjust filters.
+- **Error**: Alert with retry button.
+
+### Main Page (`src/pages/Orders.tsx`)
+- Composes: page header "Orders" with order count, `OrderFilters`, `OrdersTable`, `BulkActionBar`, `OrderDetailDrawer`.
+- Manages state: selected rows, active filters, drawer open/selected order.
+
+### Files
+| File | Action |
+|------|--------|
+| `src/data/orders.ts` | Create — types + mock data |
+| `src/hooks/use-orders.ts` | Create — data hook with filtering |
+| `src/components/orders/OrderFilters.tsx` | Create |
+| `src/components/orders/OrdersTable.tsx` | Create |
+| `src/components/orders/BulkActionBar.tsx` | Create |
+| `src/components/orders/OrderDetailDrawer.tsx` | Create |
+| `src/pages/Orders.tsx` | Rewrite |
+
+No routing or layout changes needed — Orders route already exists.
 
