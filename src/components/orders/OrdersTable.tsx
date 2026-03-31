@@ -139,7 +139,7 @@ export function OrdersTable({ orders, isLoading, error, onRetry, selectedIds, on
                         <DropdownMenuItem className="text-xs" onClick={() => onRowClick(order)}>
                           <Eye className="mr-2 h-3.5 w-3.5" /> View Details
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="text-xs">
+                        <DropdownMenuItem className="text-xs" onClick={() => onCreateShipment?.(order)}>
                           <Truck className="mr-2 h-3.5 w-3.5" /> Create Shipment
                         </DropdownMenuItem>
                         <DropdownMenuItem className="text-xs text-destructive focus:text-destructive">
