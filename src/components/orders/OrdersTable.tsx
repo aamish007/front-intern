@@ -26,9 +26,10 @@ interface Props {
   selectedIds: Set<string>;
   onSelectChange: (ids: Set<string>) => void;
   onRowClick: (order: Order) => void;
+  onCreateShipment?: (order: Order) => void;
 }
 
-export function OrdersTable({ orders, isLoading, error, onRetry, selectedIds, onSelectChange, onRowClick }: Props) {
+export function OrdersTable({ orders, isLoading, error, onRetry, selectedIds, onSelectChange, onRowClick, onCreateShipment }: Props) {
   const allSelected = orders.length > 0 && selectedIds.size === orders.length;
 
   const toggleAll = () => {
