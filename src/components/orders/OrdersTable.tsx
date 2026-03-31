@@ -26,9 +26,10 @@ interface Props {
   selectedIds: Set<string>;
   onSelectChange: (ids: Set<string>) => void;
   onRowClick: (order: Order) => void;
+  onCreateShipment?: (order: Order) => void;
 }
 
-export function OrdersTable({ orders, isLoading, error, onRetry, selectedIds, onSelectChange, onRowClick }: Props) {
+export function OrdersTable({ orders, isLoading, error, onRetry, selectedIds, onSelectChange, onRowClick, onCreateShipment }: Props) {
   const allSelected = orders.length > 0 && selectedIds.size === orders.length;
 
   const toggleAll = () => {
@@ -138,7 +139,7 @@ export function OrdersTable({ orders, isLoading, error, onRetry, selectedIds, on
                         <DropdownMenuItem className="text-xs" onClick={() => onRowClick(order)}>
                           <Eye className="mr-2 h-3.5 w-3.5" /> View Details
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="text-xs">
+                        <DropdownMenuItem className="text-xs" onClick={() => onCreateShipment?.(order)}>
                           <Truck className="mr-2 h-3.5 w-3.5" /> Create Shipment
                         </DropdownMenuItem>
                         <DropdownMenuItem className="text-xs text-destructive focus:text-destructive">
