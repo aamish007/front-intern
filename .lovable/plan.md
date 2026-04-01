@@ -1,49 +1,55 @@
 
 
-## Orders Page
+## Shipment & Courier Functionality
 
-### Overview
-Replace the placeholder Orders page with a full-featured operational orders table including filters, bulk actions, a detail drawer, and proper loading/empty/error states.
+### 1. Courier Selection Step (in CreateShipmentModal)
 
-### Data Layer
-- Create `src/data/orders.ts` with TypeScript types (`Order`, `OrderStatus`, `PaymentType`) and 15-20 mock orders with realistic logistics data (Indian cities, phone numbers, COD/Prepaid, statuses like Pending/Confirmed/Shipped/Delivered/Cancelled/RTO).
-- Create `src/hooks/use-orders.ts` with a custom hook that simulates async loading (500ms delay), returns `{ orders, isLoading, error }`, and supports filtering by status, payment type, and search query.
+Add a new step between "Package Details" and "Review" in the existing 4-step modal, making it 5 steps: Customer → Product → Package → **Courier** → Review.
 
-### Filter Bar (`src/components/orders/OrderFilters.tsx`)
-- Horizontal bar at top: Status `<Select>`, Payment Type `<Select>`, Search `<Input>` (searches Order ID, customer name, city).
-- Dense spacing, small components. "Clear filters" link when any filter is active.
+**Courier step UI:**
+- 4-5 courier cards (e.g., Delhivery, BlueDart, Ekart, DTDC, Shadowfax) each showing: name, logo placeholder icon, estimated delivery (ETA in days), price
+- Cards styled with border, hover highlight; "Cheapest" and "Recommended" badges on relevant options
+- Radio-style selection — clicking a card selects it
+- Selected courier carries through to Review step
 
-### Orders Table (`src/components/orders/OrdersTable.tsx`)
-- Full-width table with sticky header using shadcn `Table` components.
-- Columns: Checkbox (select), Order ID (monospace), Customer Name, Phone, City, Payment Type, Order Value (right-aligned, formatted ₹), Status (colored `Badge`), Created At (formatted date), Actions (`DropdownMenu` with View Details / Create Shipment / Cancel Order).
-- Row click triggers drawer open (except on checkbox/actions columns).
-- Checkbox in header for select-all. Selected count shown in a bulk action bar.
+### 2. Shipments Data Layer
 
-### Bulk Action Bar (`src/components/orders/BulkActionBar.tsx`)
-- Appears when 1+ rows selected. Shows "{n} orders selected" + "Create Shipment" button. Fixed/sticky at bottom or inline above table.
+**`src/data/shipments.ts`** — Types and mock data:
+- `ShipmentStatus`: "Booked" | "Picked Up" | "In Transit" | "Out for Delivery" | "Delivered" | "RTO"
+- `PickupStatus`: "Scheduled" | "Picked Up" | "Failed"
+- `Shipment` interface: `id`, `orderId`, `awb`, `courier`, `status`, `pickupStatus`, `createdAt`, `eta`
+- 10-12 mock shipments referencing existing order IDs
+- `COURIERS` array and `SHIPMENT_STATUSES` array for filters
 
-### Order Detail Drawer (`src/components/orders/OrderDetailDrawer.tsx`)
-- Right-side `Sheet` showing full order details: all fields from the table plus any additional info. Header with Order ID, close button.
+**`src/hooks/use-shipments.ts`** — Hook mirroring `use-orders.ts` pattern with status/courier filtering and search.
 
-### States
-- **Loading**: Table skeleton rows (8 rows of `Skeleton` cells matching column widths).
-- **Empty**: Centered illustration-free message "No orders found" with suggestion to adjust filters.
-- **Error**: Alert with retry button.
+### 3. Shipments Page (`src/pages/Shipments.tsx`)
 
-### Main Page (`src/pages/Orders.tsx`)
-- Composes: page header "Orders" with order count, `OrderFilters`, `OrdersTable`, `BulkActionBar`, `OrderDetailDrawer`.
-- Manages state: selected rows, active filters, drawer open/selected order.
+Rewrite placeholder to match Orders page pattern:
+
+**Filter bar** (`src/components/shipments/ShipmentFilters.tsx`):
+- Status dropdown, Courier dropdown, Search input (AWB / Order ID)
+
+**Table** (`src/components/shipments/ShipmentsTable.tsx`):
+- Columns: Order ID (mono), AWB Number (mono), Courier, Status (badge), Pickup Status (badge), Created At, Actions dropdown
+- Actions: Track (opens toast/placeholder), Download Label (toast)
+- Same dense table style, sticky header, loading skeletons, empty/error states
+- No checkbox/bulk actions initially (simpler than Orders)
+
+**Composed in `Shipments.tsx`** with header showing shipment count + filters + table.
+
+### 4. Integration
+
+When "Create Shipment" completes in the modal, show a toast with the selected courier name. The mock shipments data is independent (not dynamically added) since there's no backend.
 
 ### Files
+
 | File | Action |
 |------|--------|
-| `src/data/orders.ts` | Create — types + mock data |
-| `src/hooks/use-orders.ts` | Create — data hook with filtering |
-| `src/components/orders/OrderFilters.tsx` | Create |
-| `src/components/orders/OrdersTable.tsx` | Create |
-| `src/components/orders/BulkActionBar.tsx` | Create |
-| `src/components/orders/OrderDetailDrawer.tsx` | Create |
-| `src/pages/Orders.tsx` | Rewrite |
-
-No routing or layout changes needed — Orders route already exists.
+| `src/data/shipments.ts` | Create — types, couriers, mock shipments |
+| `src/hooks/use-shipments.ts` | Create — data hook with filtering |
+| `src/components/shipments/ShipmentFilters.tsx` | Create |
+| `src/components/shipments/ShipmentsTable.tsx` | Create |
+| `src/components/orders/CreateShipmentModal.tsx` | Edit — add courier selection as step 4 of 5 |
+| `src/pages/Shipments.tsx` | Rewrite |
 
