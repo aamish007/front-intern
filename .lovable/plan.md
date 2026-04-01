@@ -1,55 +1,46 @@
 
 
-## Shipment & Courier Functionality
+## Add Tracking, Returns, and Tools Pages
 
-### 1. Courier Selection Step (in CreateShipmentModal)
+### 1. Tracking Page (`src/pages/Tracking.tsx`)
 
-Add a new step between "Package Details" and "Review" in the existing 4-step modal, making it 5 steps: Customer → Product → Package → **Courier** → Review.
+- AWB/Order ID input with a "Track" button
+- On submit, look up matching shipment from `mockShipments` by AWB or Order ID
+- If found: show shipment summary card (AWB, courier, order ID, ETA) + vertical timeline of status milestones (Booked → Picked Up → In Transit → Out for Delivery → Delivered), with completed steps highlighted and timestamps
+- If not found: inline "No shipment found" message
+- Timeline uses simple div-based vertical stepper (circle + line), no extra library
 
-**Courier step UI:**
-- 4-5 courier cards (e.g., Delhivery, BlueDart, Ekart, DTDC, Shadowfax) each showing: name, logo placeholder icon, estimated delivery (ETA in days), price
-- Cards styled with border, hover highlight; "Cheapest" and "Recommended" badges on relevant options
-- Radio-style selection — clicking a card selects it
-- Selected courier carries through to Review step
+### 2. Returns Page (`src/pages/Returns.tsx`)
 
-### 2. Shipments Data Layer
+- "Create Return Request" form inside a Card
+- Fields:
+  - **Order ID**: Select dropdown populated from `mockOrders` (showing Order ID + customer name)
+  - **Reason**: Select dropdown (Damaged, Wrong Item, Not as Described, Changed Mind, Other)
+  - **Action**: Radio toggle — Refund / Exchange
+  - **Notes**: Optional textarea
+- Submit shows a success toast
+- Below the form: a static table of 2-3 hardcoded mock return requests showing Order ID, Reason, Action, Status, Date
 
-**`src/data/shipments.ts`** — Types and mock data:
-- `ShipmentStatus`: "Booked" | "Picked Up" | "In Transit" | "Out for Delivery" | "Delivered" | "RTO"
-- `PickupStatus`: "Scheduled" | "Picked Up" | "Failed"
-- `Shipment` interface: `id`, `orderId`, `awb`, `courier`, `status`, `pickupStatus`, `createdAt`, `eta`
-- 10-12 mock shipments referencing existing order IDs
-- `COURIERS` array and `SHIPMENT_STATUSES` array for filters
+### 3. Tools Page (`src/pages/Tools.tsx`)
 
-**`src/hooks/use-shipments.ts`** — Hook mirroring `use-orders.ts` pattern with status/courier filtering and search.
+Two cards side by side:
 
-### 3. Shipments Page (`src/pages/Shipments.tsx`)
+**Serviceability Checker**
+- Pickup pincode input + Delivery pincode input + "Check" button
+- On submit: mock result showing Available/Not Available with estimated delivery days and available couriers
 
-Rewrite placeholder to match Orders page pattern:
-
-**Filter bar** (`src/components/shipments/ShipmentFilters.tsx`):
-- Status dropdown, Courier dropdown, Search input (AWB / Order ID)
-
-**Table** (`src/components/shipments/ShipmentsTable.tsx`):
-- Columns: Order ID (mono), AWB Number (mono), Courier, Status (badge), Pickup Status (badge), Created At, Actions dropdown
-- Actions: Track (opens toast/placeholder), Download Label (toast)
-- Same dense table style, sticky header, loading skeletons, empty/error states
-- No checkbox/bulk actions initially (simpler than Orders)
-
-**Composed in `Shipments.tsx`** with header showing shipment count + filters + table.
-
-### 4. Integration
-
-When "Create Shipment" completes in the modal, show a toast with the selected courier name. The mock shipments data is independent (not dynamically added) since there's no backend.
+**Rate Calculator**
+- Weight input (kg), Payment type toggle (COD/Prepaid), Pickup pincode, Delivery pincode
+- "Calculate" button
+- Shows a table of courier rates (from `COURIERS` data) with adjusted pricing based on weight, plus COD surcharge if applicable
 
 ### Files
 
 | File | Action |
 |------|--------|
-| `src/data/shipments.ts` | Create — types, couriers, mock shipments |
-| `src/hooks/use-shipments.ts` | Create — data hook with filtering |
-| `src/components/shipments/ShipmentFilters.tsx` | Create |
-| `src/components/shipments/ShipmentsTable.tsx` | Create |
-| `src/components/orders/CreateShipmentModal.tsx` | Edit — add courier selection as step 4 of 5 |
-| `src/pages/Shipments.tsx` | Rewrite |
+| `src/pages/Tracking.tsx` | Rewrite |
+| `src/pages/Returns.tsx` | Rewrite |
+| `src/pages/Tools.tsx` | Rewrite |
+
+No new components directory needed — each page is self-contained. Uses existing data from `shipments.ts` and `orders.ts`.
 
